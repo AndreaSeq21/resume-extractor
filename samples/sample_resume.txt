@@ -1,0 +1,18 @@
+Priya Sharma
+Pune, India | priya.sharma@example.com | +91 98765 43210
+
+SUMMARY
+Backend developer with 3 years of experience building REST APIs and data pipelines.
+
+SKILLS
+Python, Django, PostgreSQL, Docker, AWS, Git
+
+EXPERIENCE
+Software Engineer — Finlytics Pvt Ltd (Jun 2023 – Present)
+Built payment reconciliation APIs in Django serving 2M requests/day.
+
+Junior Developer — CodeCraft Labs (Jul 2021 – May 2023)
+Wrote ETL scripts in Python and maintained PostgreSQL databases.
+
+EDUCATION
+B.E. Computer Engineering, University of Mumbai, 2021

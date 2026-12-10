@@ -1,0 +1,14 @@
+# Python virtual environment and cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Results and real resumes contain personal data - never push them
+output/
+resumes/
+
+# OS / editor junk
+.DS_Store
+.vscode/
+.idea/
