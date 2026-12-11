@@ -1,11 +1,5 @@
-"""
-llm.py - sends resume text to a local LLM running in Ollama and
-gets structured JSON back.
+import re
 
-Ollama runs a small HTTP server on your machine (port 11434).
-We POST the text plus our JSON schema, and Ollama forces the
-model to answer in exactly that shape ("structured outputs").
-"""
 import requests
 
 from schema import Resume
@@ -13,10 +7,24 @@ from schema import Resume
 OLLAMA_URL = "http://localhost:11434/api/chat"
 
 SYSTEM_PROMPT = (
-    "You extract information from resumes. "
+    "You extract information from resumes. Fill in EVERY field you can find: "
+    "name, email, phone, location, the summary section, every single skill, "
+    "all work experience, and education including the graduation year. "
     "Only use information that appears in the resume text. "
-    "If a field is missing, leave it null or empty. Never invent details."
+    "Use null only if something is truly not in the text. Never invent details."
 )
+
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+PHONE_RE = re.compile(r"\+?\d[\d\s-]{8,}\d")
+
+
+def fill_gaps(resume: Resume, text: str) -> Resume:
+    """Backup plan: find email/phone with patterns if the LLM missed them."""
+    if not resume.email and (match := EMAIL_RE.search(text)):
+        resume.email = match.group()
+    if not resume.phone and (match := PHONE_RE.search(text)):
+        resume.phone = match.group().strip()
+    return resume
 
 
 def extract_resume(text: str, model: str = "llama3.2") -> Resume:
@@ -26,9 +34,9 @@ def extract_resume(text: str, model: str = "llama3.2") -> Resume:
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": f"Resume text:\n\n{text}"},
         ],
-        "format": Resume.model_json_schema(),  # the shape we want back
-        "stream": False,                        # wait for the full answer
-        "options": {"temperature": 0},          # be consistent, not creative
+        "format": Resume.model_json_schema(),
+        "stream": False,
+        "options": {"temperature": 0},
     }
 
     try:
@@ -41,5 +49,5 @@ def extract_resume(text: str, model: str = "llama3.2") -> Resume:
     response.raise_for_status()
 
     content = response.json()["message"]["content"]
-    # Validation: raises an error if the JSON doesn't match our schema.
-    return Resume.model_validate_json(content)
+    resume = Resume.model_validate_json(content)
+    return fill_gaps(resume, text)
