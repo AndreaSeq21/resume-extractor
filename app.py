@@ -73,3 +73,19 @@ if uploaded and question and st.button("Ask"):
     finally:
         tmp_path.unlink(missing_ok=True)
 
+st.divider()
+st.subheader("Which jobs overlap a year?")
+year = st.number_input("Year", min_value=1990, max_value=2100, value=2021, step=1)
+
+if uploaded and st.button("Find jobs"):
+    suffix = Path(uploaded.name).suffix
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        tmp.write(uploaded.getvalue())
+        tmp_path = Path(tmp.name)
+    try:
+        with st.spinner("Reading the resume..."):
+            resume = extract_resume(load_text(tmp_path))
+        for job in jobs_in_year(resume, int(year)):
+            st.write(f"{job.title}, {job.company} ({job.start_date} to {job.end_date})")
+    finally:
+        tmp_path.unlink(missing_ok=True)

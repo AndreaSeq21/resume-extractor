@@ -75,3 +75,19 @@ def ask_resume(text: str, question: str, model: str = "llama3.2") -> str:
     response.raise_for_status()
     return response.json()["message"]["content"]
 
+def jobs_in_year(resume: Resume, year: int) -> list:
+    matches = []
+    for job in resume.experience:
+        start = re.search(r"\d{4}", job.start_date or "")
+        if not start:
+            continue
+        start_year = int(start.group())
+        end_text = job.end_date or ""
+        if "present" in end_text.lower():
+            end_year = 9999
+        else:
+            end = re.search(r"\d{4}", end_text)
+            end_year = int(end.group()) if end else start_year
+        if start_year <= year <= end_year:
+            matches.append(job)
+    return matches
