@@ -57,3 +57,19 @@ if uploaded and st.button("Extract"):
     finally:
         tmp_path.unlink(missing_ok=True)  # delete the temporary copy
 
+st.divider()
+st.subheader("Ask a question about this resume")
+question = st.text_input("For example: Where did I work in 2021?")
+
+if uploaded and question and st.button("Ask"):
+    suffix = Path(uploaded.name).suffix
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        tmp.write(uploaded.getvalue())
+        tmp_path = Path(tmp.name)
+    try:
+        with st.spinner("Thinking..."):
+            answer = ask_resume(load_text(tmp_path), question)
+        st.write(answer)
+    finally:
+        tmp_path.unlink(missing_ok=True)
+

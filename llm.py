@@ -52,3 +52,26 @@ def extract_resume(text: str, model: str = "llama3.2") -> Resume:
     resume = Resume.model_validate_json(content)
     return fill_gaps(resume, text)
 
+def ask_resume(text: str, question: str, model: str = "llama3.2") -> str:
+    payload = {
+        "model": model,
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "You answer questions about a resume. "
+                    "Use ONLY the resume text provided. "
+                    "If the answer is not in the resume, say you cannot find it. "
+                    "Be brief."
+                ),
+            },
+            {"role": "user", "content": f"Resume:\n\n{text}\n\nQuestion: {question}"},
+        ],
+        "stream": False,
+        "keep_alive": "30m",
+        "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 300},
+    }
+    response = requests.post(OLLAMA_URL, json=payload, timeout=300)
+    response.raise_for_status()
+    return response.json()["message"]["content"]
+
