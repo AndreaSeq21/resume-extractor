@@ -13,9 +13,9 @@ def load_text(path: str | Path) -> str:
     suffix = path.suffix.lower()
 
     if suffix == ".pdf":
-        from pypdf import PdfReader
-        reader = PdfReader(path)
-        text = "\n".join(page.extract_text() or "" for page in reader.pages)
+        import pymupdf
+        reader = pymupdf.open(path)
+        text = "\n".join(page.get_text() for page in reader)
     elif suffix == ".docx":
         import docx
         document = docx.Document(path)

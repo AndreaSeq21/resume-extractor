@@ -36,7 +36,7 @@ def extract_resume(text: str, model: str = "llama3.2") -> Resume:
         ],
         "format": Resume.model_json_schema(),
         "stream": False,
-        "options": {"temperature": 0},
+        "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 2000, "repeat_penalty": 1.1},
     }
 
     try:
@@ -51,3 +51,4 @@ def extract_resume(text: str, model: str = "llama3.2") -> Resume:
     content = response.json()["message"]["content"]
     resume = Resume.model_validate_json(content)
     return fill_gaps(resume, text)
+

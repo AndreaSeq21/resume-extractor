@@ -7,7 +7,7 @@ class Experience(BaseModel):
     title: str
     start_date: Optional[str] = Field(None, description="Start month and year, e.g. Jun 2023")
     end_date: Optional[str] = Field(None, description="End month and year, or Present")
-    description: Optional[str] = None
+    description: Optional[str] = Field(None, description="One short sentence, max 20 words")
 
 
 class Education(BaseModel):
