@@ -12,3 +12,7 @@ resumes/
 .DS_Store
 .vscode/
 .idea/
+chroma_db/
+.venv/
+.venv312/
+.venv*/
